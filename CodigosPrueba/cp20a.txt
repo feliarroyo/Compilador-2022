@@ -1,0 +1,16 @@
+<<?>>
+cp20a
+{
+    const x =: 2;
+    fun f1() : ui32
+    {
+        ui32 x;
+		x=:3;
+        out('entra en f1');
+        return (x);
+    }
+
+    when (f1() > 1) then {
+        out('deberia verse en la polaca');
+    }; 
+}

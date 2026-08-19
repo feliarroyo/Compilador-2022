@@ -1,0 +1,13 @@
+<<Recursion de invocacion de funciones>>
+cp2d
+{
+    fun f1(ui32 aux) : ui32
+    {
+        ui32 x;
+        out('entra en f1');
+        return (f1(aux));
+    }
+    
+    ui32 a;
+    a =: f1(5);
+}

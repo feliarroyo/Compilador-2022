@@ -1,0 +1,17 @@
+<<Variables y funciones fuera de alcance>>
+
+cp14a
+{
+    fun f1() : ui32 {
+        ui32 a;
+        a =: 5;
+        fun f2(ui32 x) : ui32{
+            x =: x+5;
+            return (x);
+        }
+        return (f2(a));
+    }
+    ui32 b;
+    b =: x;
+    b =: f2(2);
+}

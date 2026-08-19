@@ -1,0 +1,6 @@
+<<Asignacion no permitida a constante>>
+cp16a
+{
+	const a =: 25;
+	a =: 9.65;
+}

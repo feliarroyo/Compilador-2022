@@ -1,0 +1,26 @@
+<<Operaciones de dobles con exponente>>
+
+cp13a
+{
+    f64 a;
+    a =: 3.6D+8;
+    f64 b;
+    b =: 1.8D+8;
+    f64 suma,resta,mult,div;
+    suma =: a + b;
+    resta =: a - b;
+    mult =: a * b;
+    div =: a / b;
+    if (suma = 5.4D+8) then
+        out('la suma funciona');
+    end_if;
+    if (resta = 1.8D+8) then
+        out('la resta funciona');
+    end_if;
+    if (mult = 6.48D+16) then
+        out('la multiplicacion funciona');
+    end_if;
+    if (div = 2.0) then
+        out('la division funciona');
+    end_if;
+}

@@ -1,0 +1,3002 @@
+   0  $accept : programa $end
+
+   1  programa : nombreProg bloqSent
+
+   2  nombreProg : ID
+   3             | error
+
+   4  bloqSent : llaveInic conjSent llaveFin
+
+   5  conjSent : conjSent sentencia
+   6           | sentencia
+
+   7  sentencia : sentenciaDeclarativa
+   8            | sentenciaEjecutable
+
+   9  finSentencia : ';'
+  10               | error
+
+  11  sentenciaDeclarativa : declFunc
+  12                       | declDato
+  13                       | clausulaCompilacion
+
+  14  declDato : tipo listaVariables
+
+  15  listaVariables : nombreVariable finSentencia
+  16                 | nombreVariable coma listaVariables
+  17                 | nombreVariable listaVariables
+
+  18  nombreVariable : ID
+
+  19  coma : ','
+
+  20  tipo : UI32
+  21       | F64
+  22       | error
+
+  23  declFunc : encabFunc listaParam ':' tipo llaveInic cuerpoFunc llaveFin
+  24           | encabFunc parentFin ':' tipo llaveInic cuerpoFunc llaveFin
+
+  25  encabFunc : FUN ID parentInic
+
+  26  cuerpoFunc : sentencia cuerpoFunc
+  27             | sentenciaRetorno
+
+  28  listaParam : parametroFuncion parentFin
+  29             | parametroFuncion coma parametroFuncion parentFin
+  30             | parametroFuncion parametroFuncion parentFin
+
+  31  parametroFuncion : tipo ID
+
+  32  sentenciaRetorno : RETURN parentInic expresion parentFin finSentencia
+  33                   | RETURN expresion finSentencia
+
+  34  sentenciaEjecutable : asignacion
+  35                      | mensajePorPantalla
+  36                      | clausulaSeleccion
+  37                      | clausulaWhen
+  38                      | sentenciaControl
+  39                      | sentenciaBreak
+
+  40  asignacion : ID ASIGN expresion finSentencia
+  41             | tokenDefer ID ASIGN expresion finSentencia
+
+  42  tokenDefer : DEFER
+
+  43  expresion : termino
+  44            | expresion '+' termino
+  45            | expresion '-' termino
+
+  46  termino : termino '*' factor
+  47          | termino '/' factor
+  48          | factor
+
+  49  factor : ID
+  50         | CTE_UI32
+  51         | CTE_F64
+  52         | '-' CTE_F64
+  53         | invocFuncion
+
+  54  invocFuncion : ID parentInic listaParamReales
+  55               | ID parentInic parentFin
+
+  56  listaParamReales : factor ')'
+  57                   | factor coma factor ')'
+  58                   | factor factor ')'
+
+  59  clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia
+  60                    | IF condicion tokenTHEN bloqSentEjecutables tokenENDIF finSentencia
+  61                    | IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia
+  62                    | IF condicion bloqSentEjecutables tokenENDIF finSentencia
+  63                    | tokenDefer IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia
+  64                    | tokenDefer IF condicion tokenTHEN bloqSentEjecutables tokenENDIF finSentencia
+  65                    | tokenDefer IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia
+  66                    | tokenDefer IF condicion bloqSentEjecutables tokenENDIF finSentencia
+
+  67  tokenTHEN : THEN
+
+  68  tokenELSE : ELSE
+
+  69  tokenENDIF : END_IF
+
+  70  tokenWHEN : WHEN
+
+  71  clausulaWhen : tokenWHEN condicion THEN bloqSent finSentencia
+  72               | tokenDefer tokenWHEN condicion THEN bloqSent finSentencia
+
+  73  condicion : parentInic expresion comparador expresion parentFin
+  74            | expresion comparador expresion
+
+  75  comparador : COMP_DISTINTO
+  76             | COMP_MAYOR_IGUAL
+  77             | COMP_MENOR_IGUAL
+  78             | '<'
+  79             | '>'
+  80             | '='
+  81             | error
+
+  82  bloqSentEjecutables : sentenciaEjecutable
+  83                      | llaveInic conjSentEjecutables llaveFin
+
+  84  conjSentEjecutables : sentenciaEjecutable
+  85                      | sentenciaEjecutable conjSentEjecutables
+
+  86  mensajePorPantalla : OUT parentInic CADENA parentFin finSentencia
+  87                     | tokenDefer OUT parentInic CADENA parentFin finSentencia
+  88                     | OUT parentInic CADENA
+  89                     | tokenDefer OUT parentInic CADENA
+  90                     | OUT parentInic '"' ID '"' parentFin finSentencia
+
+  91  clausulaCompilacion : CONST listaConstantes
+
+  92  listaConstantes : declConst finSentencia
+  93                  | declConst coma listaConstantes
+  94                  | declConst listaConstantes
+
+  95  declConst : ID ASIGN CTE_UI32
+
+  96  sentenciaControl : encabControl bloqSentEjecutables finSentencia
+  97                   | ID ':' encabControl bloqSentEjecutables finSentencia
+  98                   | tokenDefer encabControl bloqSentEjecutables finSentencia
+  99                   | tokenDefer ID ':' encabControl bloqSentEjecutables finSentencia
+ 100                   | ID encabControl bloqSentEjecutables finSentencia
+ 101                   | tokenDefer ID encabControl bloqSentEjecutables finSentencia
+
+ 102  encabControl : FOR parentInic asignacion condicionFor finSentencia sumaResta CTE_UI32 parentFin
+ 103               | FOR parentInic asignacion condicionFor finSentencia CTE_UI32 parentFin
+
+ 104  condicionFor : tokenID comparador expresion
+
+ 105  tokenID : ID
+
+ 106  sumaResta : '+'
+ 107            | '-'
+
+ 108  parentInic : '('
+
+ 109  parentFin : ')'
+
+ 110  llaveInic : '{'
+ 111            | error
+
+ 112  llaveFin : '}'
+ 113           | error
+
+ 114  sentenciaBreak : BREAK finSentencia
+ 115                 | BREAK ':' ID finSentencia
+ 116                 | BREAK ID finSentencia
+
+state 0
+	$accept : . programa $end  (0)
+
+	error  shift 1
+	ID  shift 2
+	.  error
+
+	programa  goto 3
+	nombreProg  goto 4
+
+
+state 1
+	nombreProg : error .  (3)
+
+	.  reduce 3
+
+
+state 2
+	nombreProg : ID .  (2)
+
+	.  reduce 2
+
+
+state 3
+	$accept : programa . $end  (0)
+
+	$end  accept
+
+
+state 4
+	programa : nombreProg . bloqSent  (1)
+
+	error  shift 5
+	'{'  shift 6
+	.  error
+
+	bloqSent  goto 7
+	llaveInic  goto 8
+
+
+state 5
+	llaveInic : error .  (111)
+
+	.  reduce 111
+
+
+state 6
+	llaveInic : '{' .  (110)
+
+	.  reduce 110
+
+
+state 7
+	programa : nombreProg bloqSent .  (1)
+
+	.  reduce 1
+
+
+state 8
+	bloqSent : llaveInic . conjSent llaveFin  (4)
+
+	error  shift 9
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	FUN  shift 13
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	UI32  shift 17
+	F64  shift 18
+	CONST  shift 19
+	DEFER  shift 20
+	.  error
+
+	conjSent  goto 21
+	sentencia  goto 22
+	sentenciaDeclarativa  goto 23
+	sentenciaEjecutable  goto 24
+	declFunc  goto 25
+	declDato  goto 26
+	clausulaCompilacion  goto 27
+	tipo  goto 28
+	encabFunc  goto 29
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 9
+	tipo : error .  (22)
+
+	.  reduce 22
+
+
+state 10
+	asignacion : ID . ASIGN expresion finSentencia  (40)
+	sentenciaControl : ID . ':' encabControl bloqSentEjecutables finSentencia  (97)
+	sentenciaControl : ID . encabControl bloqSentEjecutables finSentencia  (100)
+
+	ASIGN  shift 39
+	FOR  shift 16
+	':'  shift 40
+	.  error
+
+	encabControl  goto 41
+
+
+state 11
+	clausulaSeleccion : IF . condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (59)
+	clausulaSeleccion : IF . condicion tokenTHEN bloqSentEjecutables tokenENDIF finSentencia  (60)
+	clausulaSeleccion : IF . condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (61)
+	clausulaSeleccion : IF . condicion bloqSentEjecutables tokenENDIF finSentencia  (62)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	'('  shift 46
+	.  error
+
+	parentInic  goto 47
+	expresion  goto 48
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+	condicion  goto 52
+
+
+state 12
+	mensajePorPantalla : OUT . parentInic CADENA parentFin finSentencia  (86)
+	mensajePorPantalla : OUT . parentInic CADENA  (88)
+	mensajePorPantalla : OUT . parentInic '"' ID '"' parentFin finSentencia  (90)
+
+	'('  shift 46
+	.  error
+
+	parentInic  goto 53
+
+
+state 13
+	encabFunc : FUN . ID parentInic  (25)
+
+	ID  shift 54
+	.  error
+
+
+state 14
+	sentenciaBreak : BREAK . finSentencia  (114)
+	sentenciaBreak : BREAK . ':' ID finSentencia  (115)
+	sentenciaBreak : BREAK . ID finSentencia  (116)
+
+	error  shift 55
+	ID  shift 56
+	';'  shift 57
+	':'  shift 58
+	.  error
+
+	finSentencia  goto 59
+
+
+state 15
+	tokenWHEN : WHEN .  (70)
+
+	.  reduce 70
+
+
+state 16
+	encabControl : FOR . parentInic asignacion condicionFor finSentencia sumaResta CTE_UI32 parentFin  (102)
+	encabControl : FOR . parentInic asignacion condicionFor finSentencia CTE_UI32 parentFin  (103)
+
+	'('  shift 46
+	.  error
+
+	parentInic  goto 60
+
+
+state 17
+	tipo : UI32 .  (20)
+
+	.  reduce 20
+
+
+state 18
+	tipo : F64 .  (21)
+
+	.  reduce 21
+
+
+state 19
+	clausulaCompilacion : CONST . listaConstantes  (91)
+
+	ID  shift 61
+	.  error
+
+	listaConstantes  goto 62
+	declConst  goto 63
+
+
+state 20
+	tokenDefer : DEFER .  (42)
+
+	.  reduce 42
+
+
+state 21
+	bloqSent : llaveInic conjSent . llaveFin  (4)
+	conjSent : conjSent . sentencia  (5)
+
+	error  shift 64
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	FUN  shift 13
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	UI32  shift 17
+	F64  shift 18
+	CONST  shift 19
+	DEFER  shift 20
+	'}'  shift 65
+	.  error
+
+	llaveFin  goto 66
+	sentencia  goto 67
+	sentenciaDeclarativa  goto 23
+	sentenciaEjecutable  goto 24
+	declFunc  goto 25
+	declDato  goto 26
+	clausulaCompilacion  goto 27
+	tipo  goto 28
+	encabFunc  goto 29
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 22
+	conjSent : sentencia .  (6)
+
+	.  reduce 6
+
+
+state 23
+	sentencia : sentenciaDeclarativa .  (7)
+
+	.  reduce 7
+
+
+state 24
+	sentencia : sentenciaEjecutable .  (8)
+
+	.  reduce 8
+
+
+state 25
+	sentenciaDeclarativa : declFunc .  (11)
+
+	.  reduce 11
+
+
+state 26
+	sentenciaDeclarativa : declDato .  (12)
+
+	.  reduce 12
+
+
+state 27
+	sentenciaDeclarativa : clausulaCompilacion .  (13)
+
+	.  reduce 13
+
+
+state 28
+	declDato : tipo . listaVariables  (14)
+
+	ID  shift 68
+	.  error
+
+	listaVariables  goto 69
+	nombreVariable  goto 70
+
+
+state 29
+	declFunc : encabFunc . listaParam ':' tipo llaveInic cuerpoFunc llaveFin  (23)
+	declFunc : encabFunc . parentFin ':' tipo llaveInic cuerpoFunc llaveFin  (24)
+
+	error  shift 9
+	UI32  shift 17
+	F64  shift 18
+	')'  shift 71
+	.  error
+
+	tipo  goto 72
+	listaParam  goto 73
+	parentFin  goto 74
+	parametroFuncion  goto 75
+
+
+state 30
+	sentenciaEjecutable : asignacion .  (34)
+
+	.  reduce 34
+
+
+state 31
+	sentenciaEjecutable : mensajePorPantalla .  (35)
+
+	.  reduce 35
+
+
+state 32
+	sentenciaEjecutable : clausulaSeleccion .  (36)
+
+	.  reduce 36
+
+
+state 33
+	sentenciaEjecutable : clausulaWhen .  (37)
+
+	.  reduce 37
+
+
+state 34
+	sentenciaEjecutable : sentenciaControl .  (38)
+
+	.  reduce 38
+
+
+state 35
+	sentenciaEjecutable : sentenciaBreak .  (39)
+
+	.  reduce 39
+
+
+state 36
+	asignacion : tokenDefer . ID ASIGN expresion finSentencia  (41)
+	clausulaSeleccion : tokenDefer . IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (63)
+	clausulaSeleccion : tokenDefer . IF condicion tokenTHEN bloqSentEjecutables tokenENDIF finSentencia  (64)
+	clausulaSeleccion : tokenDefer . IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (65)
+	clausulaSeleccion : tokenDefer . IF condicion bloqSentEjecutables tokenENDIF finSentencia  (66)
+	clausulaWhen : tokenDefer . tokenWHEN condicion THEN bloqSent finSentencia  (72)
+	mensajePorPantalla : tokenDefer . OUT parentInic CADENA parentFin finSentencia  (87)
+	mensajePorPantalla : tokenDefer . OUT parentInic CADENA  (89)
+	sentenciaControl : tokenDefer . encabControl bloqSentEjecutables finSentencia  (98)
+	sentenciaControl : tokenDefer . ID ':' encabControl bloqSentEjecutables finSentencia  (99)
+	sentenciaControl : tokenDefer . ID encabControl bloqSentEjecutables finSentencia  (101)
+
+	ID  shift 76
+	IF  shift 77
+	OUT  shift 78
+	WHEN  shift 15
+	FOR  shift 16
+	.  error
+
+	tokenWHEN  goto 79
+	encabControl  goto 80
+
+
+state 37
+	clausulaWhen : tokenWHEN . condicion THEN bloqSent finSentencia  (71)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	'('  shift 46
+	.  error
+
+	parentInic  goto 47
+	expresion  goto 48
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+	condicion  goto 81
+
+
+state 38
+	sentenciaControl : encabControl . bloqSentEjecutables finSentencia  (96)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 84
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 39
+	asignacion : ID ASIGN . expresion finSentencia  (40)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	expresion  goto 85
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 40
+	sentenciaControl : ID ':' . encabControl bloqSentEjecutables finSentencia  (97)
+
+	FOR  shift 16
+	.  error
+
+	encabControl  goto 86
+
+
+state 41
+	sentenciaControl : ID encabControl . bloqSentEjecutables finSentencia  (100)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 87
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 42
+	factor : ID .  (49)
+	invocFuncion : ID . parentInic listaParamReales  (54)
+	invocFuncion : ID . parentInic parentFin  (55)
+
+	'('  shift 46
+	error  reduce 49
+	ID  reduce 49
+	CTE_UI32  reduce 49
+	CTE_F64  reduce 49
+	COMP_MAYOR_IGUAL  reduce 49
+	COMP_MENOR_IGUAL  reduce 49
+	COMP_DISTINTO  reduce 49
+	IF  reduce 49
+	THEN  reduce 49
+	OUT  reduce 49
+	BREAK  reduce 49
+	WHEN  reduce 49
+	FOR  reduce 49
+	DEFER  reduce 49
+	';'  reduce 49
+	','  reduce 49
+	'+'  reduce 49
+	'-'  reduce 49
+	'*'  reduce 49
+	'/'  reduce 49
+	')'  reduce 49
+	'<'  reduce 49
+	'>'  reduce 49
+	'='  reduce 49
+	'{'  reduce 49
+
+	parentInic  goto 88
+
+
+state 43
+	factor : CTE_UI32 .  (50)
+
+	.  reduce 50
+
+
+state 44
+	factor : CTE_F64 .  (51)
+
+	.  reduce 51
+
+
+state 45
+	factor : '-' . CTE_F64  (52)
+
+	CTE_F64  shift 89
+	.  error
+
+
+state 46
+	parentInic : '(' .  (108)
+
+	.  reduce 108
+
+
+state 47
+	condicion : parentInic . expresion comparador expresion parentFin  (73)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	expresion  goto 90
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 48
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+	condicion : expresion . comparador expresion  (74)
+
+	error  shift 91
+	COMP_MAYOR_IGUAL  shift 92
+	COMP_MENOR_IGUAL  shift 93
+	COMP_DISTINTO  shift 94
+	'+'  shift 95
+	'-'  shift 96
+	'<'  shift 97
+	'>'  shift 98
+	'='  shift 99
+	.  error
+
+	comparador  goto 100
+
+
+state 49
+	expresion : termino .  (43)
+	termino : termino . '*' factor  (46)
+	termino : termino . '/' factor  (47)
+
+	'*'  shift 101
+	'/'  shift 102
+	error  reduce 43
+	ID  reduce 43
+	COMP_MAYOR_IGUAL  reduce 43
+	COMP_MENOR_IGUAL  reduce 43
+	COMP_DISTINTO  reduce 43
+	IF  reduce 43
+	THEN  reduce 43
+	OUT  reduce 43
+	BREAK  reduce 43
+	WHEN  reduce 43
+	FOR  reduce 43
+	DEFER  reduce 43
+	';'  reduce 43
+	'+'  reduce 43
+	'-'  reduce 43
+	')'  reduce 43
+	'<'  reduce 43
+	'>'  reduce 43
+	'='  reduce 43
+	'{'  reduce 43
+
+
+state 50
+	termino : factor .  (48)
+
+	.  reduce 48
+
+
+state 51
+	factor : invocFuncion .  (53)
+
+	.  reduce 53
+
+
+state 52
+	clausulaSeleccion : IF condicion . tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (59)
+	clausulaSeleccion : IF condicion . tokenTHEN bloqSentEjecutables tokenENDIF finSentencia  (60)
+	clausulaSeleccion : IF condicion . bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (61)
+	clausulaSeleccion : IF condicion . bloqSentEjecutables tokenENDIF finSentencia  (62)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	THEN  shift 103
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenTHEN  goto 104
+	bloqSentEjecutables  goto 105
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 53
+	mensajePorPantalla : OUT parentInic . CADENA parentFin finSentencia  (86)
+	mensajePorPantalla : OUT parentInic . CADENA  (88)
+	mensajePorPantalla : OUT parentInic . '"' ID '"' parentFin finSentencia  (90)
+
+	CADENA  shift 106
+	'"'  shift 107
+	.  error
+
+
+state 54
+	encabFunc : FUN ID . parentInic  (25)
+
+	'('  shift 46
+	.  error
+
+	parentInic  goto 108
+
+
+state 55
+	finSentencia : error .  (10)
+
+	.  reduce 10
+
+
+state 56
+	sentenciaBreak : BREAK ID . finSentencia  (116)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 109
+
+
+state 57
+	finSentencia : ';' .  (9)
+
+	.  reduce 9
+
+
+state 58
+	sentenciaBreak : BREAK ':' . ID finSentencia  (115)
+
+	ID  shift 110
+	.  error
+
+
+state 59
+	sentenciaBreak : BREAK finSentencia .  (114)
+
+	.  reduce 114
+
+
+state 60
+	encabControl : FOR parentInic . asignacion condicionFor finSentencia sumaResta CTE_UI32 parentFin  (102)
+	encabControl : FOR parentInic . asignacion condicionFor finSentencia CTE_UI32 parentFin  (103)
+
+	ID  shift 111
+	DEFER  shift 20
+	.  error
+
+	asignacion  goto 112
+	tokenDefer  goto 113
+
+
+state 61
+	declConst : ID . ASIGN CTE_UI32  (95)
+
+	ASIGN  shift 114
+	.  error
+
+
+state 62
+	clausulaCompilacion : CONST listaConstantes .  (91)
+
+	.  reduce 91
+
+
+state 63
+	listaConstantes : declConst . finSentencia  (92)
+	listaConstantes : declConst . coma listaConstantes  (93)
+	listaConstantes : declConst . listaConstantes  (94)
+
+	error  shift 55
+	ID  shift 61
+	';'  shift 57
+	','  shift 115
+	.  error
+
+	finSentencia  goto 116
+	coma  goto 117
+	listaConstantes  goto 118
+	declConst  goto 63
+
+
+state 64
+	tipo : error .  (22)
+	llaveFin : error .  (113)
+
+	$end  reduce 113
+	error  reduce 113
+	ID  reduce 22
+	';'  reduce 113
+
+
+state 65
+	llaveFin : '}' .  (112)
+
+	.  reduce 112
+
+
+state 66
+	bloqSent : llaveInic conjSent llaveFin .  (4)
+
+	.  reduce 4
+
+
+state 67
+	conjSent : conjSent sentencia .  (5)
+
+	.  reduce 5
+
+
+state 68
+	nombreVariable : ID .  (18)
+
+	.  reduce 18
+
+
+state 69
+	declDato : tipo listaVariables .  (14)
+
+	.  reduce 14
+
+
+state 70
+	listaVariables : nombreVariable . finSentencia  (15)
+	listaVariables : nombreVariable . coma listaVariables  (16)
+	listaVariables : nombreVariable . listaVariables  (17)
+
+	error  shift 55
+	ID  shift 68
+	';'  shift 57
+	','  shift 115
+	.  error
+
+	finSentencia  goto 119
+	listaVariables  goto 120
+	nombreVariable  goto 70
+	coma  goto 121
+
+
+state 71
+	parentFin : ')' .  (109)
+
+	.  reduce 109
+
+
+state 72
+	parametroFuncion : tipo . ID  (31)
+
+	ID  shift 122
+	.  error
+
+
+state 73
+	declFunc : encabFunc listaParam . ':' tipo llaveInic cuerpoFunc llaveFin  (23)
+
+	':'  shift 123
+	.  error
+
+
+state 74
+	declFunc : encabFunc parentFin . ':' tipo llaveInic cuerpoFunc llaveFin  (24)
+
+	':'  shift 124
+	.  error
+
+
+state 75
+	listaParam : parametroFuncion . parentFin  (28)
+	listaParam : parametroFuncion . coma parametroFuncion parentFin  (29)
+	listaParam : parametroFuncion . parametroFuncion parentFin  (30)
+
+	error  shift 9
+	UI32  shift 17
+	F64  shift 18
+	','  shift 115
+	')'  shift 71
+	.  error
+
+	tipo  goto 72
+	coma  goto 125
+	parentFin  goto 126
+	parametroFuncion  goto 127
+
+
+state 76
+	asignacion : tokenDefer ID . ASIGN expresion finSentencia  (41)
+	sentenciaControl : tokenDefer ID . ':' encabControl bloqSentEjecutables finSentencia  (99)
+	sentenciaControl : tokenDefer ID . encabControl bloqSentEjecutables finSentencia  (101)
+
+	ASIGN  shift 128
+	FOR  shift 16
+	':'  shift 129
+	.  error
+
+	encabControl  goto 130
+
+
+state 77
+	clausulaSeleccion : tokenDefer IF . condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (63)
+	clausulaSeleccion : tokenDefer IF . condicion tokenTHEN bloqSentEjecutables tokenENDIF finSentencia  (64)
+	clausulaSeleccion : tokenDefer IF . condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (65)
+	clausulaSeleccion : tokenDefer IF . condicion bloqSentEjecutables tokenENDIF finSentencia  (66)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	'('  shift 46
+	.  error
+
+	parentInic  goto 47
+	expresion  goto 48
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+	condicion  goto 131
+
+
+state 78
+	mensajePorPantalla : tokenDefer OUT . parentInic CADENA parentFin finSentencia  (87)
+	mensajePorPantalla : tokenDefer OUT . parentInic CADENA  (89)
+
+	'('  shift 46
+	.  error
+
+	parentInic  goto 132
+
+
+state 79
+	clausulaWhen : tokenDefer tokenWHEN . condicion THEN bloqSent finSentencia  (72)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	'('  shift 46
+	.  error
+
+	parentInic  goto 47
+	expresion  goto 48
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+	condicion  goto 133
+
+
+state 80
+	sentenciaControl : tokenDefer encabControl . bloqSentEjecutables finSentencia  (98)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 134
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 81
+	clausulaWhen : tokenWHEN condicion . THEN bloqSent finSentencia  (71)
+
+	THEN  shift 135
+	.  error
+
+
+state 82
+	bloqSentEjecutables : llaveInic . conjSentEjecutables llaveFin  (83)
+
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	.  error
+
+	sentenciaEjecutable  goto 136
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenWHEN  goto 37
+	conjSentEjecutables  goto 137
+	encabControl  goto 38
+
+
+state 83
+	bloqSentEjecutables : sentenciaEjecutable .  (82)
+
+	.  reduce 82
+
+
+state 84
+	sentenciaControl : encabControl bloqSentEjecutables . finSentencia  (96)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 138
+
+
+state 85
+	asignacion : ID ASIGN expresion . finSentencia  (40)
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+
+	error  shift 55
+	';'  shift 57
+	'+'  shift 95
+	'-'  shift 96
+	.  error
+
+	finSentencia  goto 139
+
+
+state 86
+	sentenciaControl : ID ':' encabControl . bloqSentEjecutables finSentencia  (97)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 140
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 87
+	sentenciaControl : ID encabControl bloqSentEjecutables . finSentencia  (100)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 141
+
+
+state 88
+	invocFuncion : ID parentInic . listaParamReales  (54)
+	invocFuncion : ID parentInic . parentFin  (55)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	')'  shift 71
+	.  error
+
+	parentFin  goto 142
+	factor  goto 143
+	invocFuncion  goto 51
+	listaParamReales  goto 144
+
+
+state 89
+	factor : '-' CTE_F64 .  (52)
+
+	.  reduce 52
+
+
+state 90
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+	condicion : parentInic expresion . comparador expresion parentFin  (73)
+
+	error  shift 91
+	COMP_MAYOR_IGUAL  shift 92
+	COMP_MENOR_IGUAL  shift 93
+	COMP_DISTINTO  shift 94
+	'+'  shift 95
+	'-'  shift 96
+	'<'  shift 97
+	'>'  shift 98
+	'='  shift 99
+	.  error
+
+	comparador  goto 145
+
+
+state 91
+	comparador : error .  (81)
+
+	.  reduce 81
+
+
+state 92
+	comparador : COMP_MAYOR_IGUAL .  (76)
+
+	.  reduce 76
+
+
+state 93
+	comparador : COMP_MENOR_IGUAL .  (77)
+
+	.  reduce 77
+
+
+state 94
+	comparador : COMP_DISTINTO .  (75)
+
+	.  reduce 75
+
+
+state 95
+	expresion : expresion '+' . termino  (44)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	termino  goto 146
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 96
+	expresion : expresion '-' . termino  (45)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	termino  goto 147
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 97
+	comparador : '<' .  (78)
+
+	.  reduce 78
+
+
+state 98
+	comparador : '>' .  (79)
+
+	.  reduce 79
+
+
+state 99
+	comparador : '=' .  (80)
+
+	.  reduce 80
+
+
+state 100
+	condicion : expresion comparador . expresion  (74)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	expresion  goto 148
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 101
+	termino : termino '*' . factor  (46)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	factor  goto 149
+	invocFuncion  goto 51
+
+
+state 102
+	termino : termino '/' . factor  (47)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	factor  goto 150
+	invocFuncion  goto 51
+
+
+state 103
+	tokenTHEN : THEN .  (67)
+
+	.  reduce 67
+
+
+state 104
+	clausulaSeleccion : IF condicion tokenTHEN . bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (59)
+	clausulaSeleccion : IF condicion tokenTHEN . bloqSentEjecutables tokenENDIF finSentencia  (60)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 151
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 105
+	clausulaSeleccion : IF condicion bloqSentEjecutables . tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (61)
+	clausulaSeleccion : IF condicion bloqSentEjecutables . tokenENDIF finSentencia  (62)
+
+	ELSE  shift 152
+	END_IF  shift 153
+	.  error
+
+	tokenELSE  goto 154
+	tokenENDIF  goto 155
+
+
+state 106
+	mensajePorPantalla : OUT parentInic CADENA . parentFin finSentencia  (86)
+	mensajePorPantalla : OUT parentInic CADENA .  (88)
+
+	')'  shift 71
+	error  reduce 88
+	ID  reduce 88
+	IF  reduce 88
+	ELSE  reduce 88
+	END_IF  reduce 88
+	OUT  reduce 88
+	FUN  reduce 88
+	RETURN  reduce 88
+	BREAK  reduce 88
+	WHEN  reduce 88
+	FOR  reduce 88
+	UI32  reduce 88
+	F64  reduce 88
+	CONST  reduce 88
+	DEFER  reduce 88
+	';'  reduce 88
+	'}'  reduce 88
+
+	parentFin  goto 156
+
+
+state 107
+	mensajePorPantalla : OUT parentInic '"' . ID '"' parentFin finSentencia  (90)
+
+	ID  shift 157
+	.  error
+
+
+state 108
+	encabFunc : FUN ID parentInic .  (25)
+
+	.  reduce 25
+
+
+state 109
+	sentenciaBreak : BREAK ID finSentencia .  (116)
+
+	.  reduce 116
+
+
+state 110
+	sentenciaBreak : BREAK ':' ID . finSentencia  (115)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 158
+
+
+state 111
+	asignacion : ID . ASIGN expresion finSentencia  (40)
+
+	ASIGN  shift 39
+	.  error
+
+
+state 112
+	encabControl : FOR parentInic asignacion . condicionFor finSentencia sumaResta CTE_UI32 parentFin  (102)
+	encabControl : FOR parentInic asignacion . condicionFor finSentencia CTE_UI32 parentFin  (103)
+
+	ID  shift 159
+	.  error
+
+	condicionFor  goto 160
+	tokenID  goto 161
+
+
+state 113
+	asignacion : tokenDefer . ID ASIGN expresion finSentencia  (41)
+
+	ID  shift 162
+	.  error
+
+
+state 114
+	declConst : ID ASIGN . CTE_UI32  (95)
+
+	CTE_UI32  shift 163
+	.  error
+
+
+state 115
+	coma : ',' .  (19)
+
+	.  reduce 19
+
+
+state 116
+	listaConstantes : declConst finSentencia .  (92)
+
+	.  reduce 92
+
+
+state 117
+	listaConstantes : declConst coma . listaConstantes  (93)
+
+	ID  shift 61
+	.  error
+
+	listaConstantes  goto 164
+	declConst  goto 63
+
+
+state 118
+	listaConstantes : declConst listaConstantes .  (94)
+
+	.  reduce 94
+
+
+state 119
+	listaVariables : nombreVariable finSentencia .  (15)
+
+	.  reduce 15
+
+
+state 120
+	listaVariables : nombreVariable listaVariables .  (17)
+
+	.  reduce 17
+
+
+state 121
+	listaVariables : nombreVariable coma . listaVariables  (16)
+
+	ID  shift 68
+	.  error
+
+	listaVariables  goto 165
+	nombreVariable  goto 70
+
+
+state 122
+	parametroFuncion : tipo ID .  (31)
+
+	.  reduce 31
+
+
+state 123
+	declFunc : encabFunc listaParam ':' . tipo llaveInic cuerpoFunc llaveFin  (23)
+
+	error  shift 9
+	UI32  shift 17
+	F64  shift 18
+	.  error
+
+	tipo  goto 166
+
+
+state 124
+	declFunc : encabFunc parentFin ':' . tipo llaveInic cuerpoFunc llaveFin  (24)
+
+	error  shift 9
+	UI32  shift 17
+	F64  shift 18
+	.  error
+
+	tipo  goto 167
+
+
+state 125
+	listaParam : parametroFuncion coma . parametroFuncion parentFin  (29)
+
+	error  shift 9
+	UI32  shift 17
+	F64  shift 18
+	.  error
+
+	tipo  goto 72
+	parametroFuncion  goto 168
+
+
+state 126
+	listaParam : parametroFuncion parentFin .  (28)
+
+	.  reduce 28
+
+
+state 127
+	listaParam : parametroFuncion parametroFuncion . parentFin  (30)
+
+	')'  shift 71
+	.  error
+
+	parentFin  goto 169
+
+
+state 128
+	asignacion : tokenDefer ID ASIGN . expresion finSentencia  (41)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	expresion  goto 170
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 129
+	sentenciaControl : tokenDefer ID ':' . encabControl bloqSentEjecutables finSentencia  (99)
+
+	FOR  shift 16
+	.  error
+
+	encabControl  goto 171
+
+
+state 130
+	sentenciaControl : tokenDefer ID encabControl . bloqSentEjecutables finSentencia  (101)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 172
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 131
+	clausulaSeleccion : tokenDefer IF condicion . tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (63)
+	clausulaSeleccion : tokenDefer IF condicion . tokenTHEN bloqSentEjecutables tokenENDIF finSentencia  (64)
+	clausulaSeleccion : tokenDefer IF condicion . bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (65)
+	clausulaSeleccion : tokenDefer IF condicion . bloqSentEjecutables tokenENDIF finSentencia  (66)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	THEN  shift 103
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenTHEN  goto 173
+	bloqSentEjecutables  goto 174
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 132
+	mensajePorPantalla : tokenDefer OUT parentInic . CADENA parentFin finSentencia  (87)
+	mensajePorPantalla : tokenDefer OUT parentInic . CADENA  (89)
+
+	CADENA  shift 175
+	.  error
+
+
+state 133
+	clausulaWhen : tokenDefer tokenWHEN condicion . THEN bloqSent finSentencia  (72)
+
+	THEN  shift 176
+	.  error
+
+
+state 134
+	sentenciaControl : tokenDefer encabControl bloqSentEjecutables . finSentencia  (98)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 177
+
+
+state 135
+	clausulaWhen : tokenWHEN condicion THEN . bloqSent finSentencia  (71)
+
+	error  shift 5
+	'{'  shift 6
+	.  error
+
+	bloqSent  goto 178
+	llaveInic  goto 8
+
+
+state 136
+	conjSentEjecutables : sentenciaEjecutable .  (84)
+	conjSentEjecutables : sentenciaEjecutable . conjSentEjecutables  (85)
+
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	error  reduce 84
+	'}'  reduce 84
+
+	sentenciaEjecutable  goto 136
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenWHEN  goto 37
+	conjSentEjecutables  goto 179
+	encabControl  goto 38
+
+
+state 137
+	bloqSentEjecutables : llaveInic conjSentEjecutables . llaveFin  (83)
+
+	error  shift 180
+	'}'  shift 65
+	.  error
+
+	llaveFin  goto 181
+
+
+state 138
+	sentenciaControl : encabControl bloqSentEjecutables finSentencia .  (96)
+
+	.  reduce 96
+
+
+state 139
+	asignacion : ID ASIGN expresion finSentencia .  (40)
+
+	.  reduce 40
+
+
+state 140
+	sentenciaControl : ID ':' encabControl bloqSentEjecutables . finSentencia  (97)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 182
+
+
+state 141
+	sentenciaControl : ID encabControl bloqSentEjecutables finSentencia .  (100)
+
+	.  reduce 100
+
+
+state 142
+	invocFuncion : ID parentInic parentFin .  (55)
+
+	.  reduce 55
+
+
+state 143
+	listaParamReales : factor . ')'  (56)
+	listaParamReales : factor . coma factor ')'  (57)
+	listaParamReales : factor . factor ')'  (58)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	','  shift 115
+	'-'  shift 45
+	')'  shift 183
+	.  error
+
+	coma  goto 184
+	factor  goto 185
+	invocFuncion  goto 51
+
+
+state 144
+	invocFuncion : ID parentInic listaParamReales .  (54)
+
+	.  reduce 54
+
+
+state 145
+	condicion : parentInic expresion comparador . expresion parentFin  (73)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	expresion  goto 186
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 146
+	expresion : expresion '+' termino .  (44)
+	termino : termino . '*' factor  (46)
+	termino : termino . '/' factor  (47)
+
+	'*'  shift 101
+	'/'  shift 102
+	error  reduce 44
+	ID  reduce 44
+	COMP_MAYOR_IGUAL  reduce 44
+	COMP_MENOR_IGUAL  reduce 44
+	COMP_DISTINTO  reduce 44
+	IF  reduce 44
+	THEN  reduce 44
+	OUT  reduce 44
+	BREAK  reduce 44
+	WHEN  reduce 44
+	FOR  reduce 44
+	DEFER  reduce 44
+	';'  reduce 44
+	'+'  reduce 44
+	'-'  reduce 44
+	')'  reduce 44
+	'<'  reduce 44
+	'>'  reduce 44
+	'='  reduce 44
+	'{'  reduce 44
+
+
+state 147
+	expresion : expresion '-' termino .  (45)
+	termino : termino . '*' factor  (46)
+	termino : termino . '/' factor  (47)
+
+	'*'  shift 101
+	'/'  shift 102
+	error  reduce 45
+	ID  reduce 45
+	COMP_MAYOR_IGUAL  reduce 45
+	COMP_MENOR_IGUAL  reduce 45
+	COMP_DISTINTO  reduce 45
+	IF  reduce 45
+	THEN  reduce 45
+	OUT  reduce 45
+	BREAK  reduce 45
+	WHEN  reduce 45
+	FOR  reduce 45
+	DEFER  reduce 45
+	';'  reduce 45
+	'+'  reduce 45
+	'-'  reduce 45
+	')'  reduce 45
+	'<'  reduce 45
+	'>'  reduce 45
+	'='  reduce 45
+	'{'  reduce 45
+
+
+state 148
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+	condicion : expresion comparador expresion .  (74)
+
+	'+'  shift 95
+	'-'  shift 96
+	error  reduce 74
+	ID  reduce 74
+	IF  reduce 74
+	THEN  reduce 74
+	OUT  reduce 74
+	BREAK  reduce 74
+	WHEN  reduce 74
+	FOR  reduce 74
+	DEFER  reduce 74
+	'{'  reduce 74
+
+
+state 149
+	termino : termino '*' factor .  (46)
+
+	.  reduce 46
+
+
+state 150
+	termino : termino '/' factor .  (47)
+
+	.  reduce 47
+
+
+state 151
+	clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables . tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (59)
+	clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables . tokenENDIF finSentencia  (60)
+
+	ELSE  shift 152
+	END_IF  shift 153
+	.  error
+
+	tokenELSE  goto 187
+	tokenENDIF  goto 188
+
+
+state 152
+	tokenELSE : ELSE .  (68)
+
+	.  reduce 68
+
+
+state 153
+	tokenENDIF : END_IF .  (69)
+
+	.  reduce 69
+
+
+state 154
+	clausulaSeleccion : IF condicion bloqSentEjecutables tokenELSE . bloqSentEjecutables tokenENDIF finSentencia  (61)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 189
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 155
+	clausulaSeleccion : IF condicion bloqSentEjecutables tokenENDIF . finSentencia  (62)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 190
+
+
+state 156
+	mensajePorPantalla : OUT parentInic CADENA parentFin . finSentencia  (86)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 191
+
+
+state 157
+	mensajePorPantalla : OUT parentInic '"' ID . '"' parentFin finSentencia  (90)
+
+	'"'  shift 192
+	.  error
+
+
+state 158
+	sentenciaBreak : BREAK ':' ID finSentencia .  (115)
+
+	.  reduce 115
+
+
+state 159
+	tokenID : ID .  (105)
+
+	.  reduce 105
+
+
+state 160
+	encabControl : FOR parentInic asignacion condicionFor . finSentencia sumaResta CTE_UI32 parentFin  (102)
+	encabControl : FOR parentInic asignacion condicionFor . finSentencia CTE_UI32 parentFin  (103)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 193
+
+
+state 161
+	condicionFor : tokenID . comparador expresion  (104)
+
+	error  shift 91
+	COMP_MAYOR_IGUAL  shift 92
+	COMP_MENOR_IGUAL  shift 93
+	COMP_DISTINTO  shift 94
+	'<'  shift 97
+	'>'  shift 98
+	'='  shift 99
+	.  error
+
+	comparador  goto 194
+
+
+state 162
+	asignacion : tokenDefer ID . ASIGN expresion finSentencia  (41)
+
+	ASIGN  shift 128
+	.  error
+
+
+state 163
+	declConst : ID ASIGN CTE_UI32 .  (95)
+
+	.  reduce 95
+
+
+state 164
+	listaConstantes : declConst coma listaConstantes .  (93)
+
+	.  reduce 93
+
+
+state 165
+	listaVariables : nombreVariable coma listaVariables .  (16)
+
+	.  reduce 16
+
+
+state 166
+	declFunc : encabFunc listaParam ':' tipo . llaveInic cuerpoFunc llaveFin  (23)
+
+	error  shift 5
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 195
+
+
+state 167
+	declFunc : encabFunc parentFin ':' tipo . llaveInic cuerpoFunc llaveFin  (24)
+
+	error  shift 5
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 196
+
+
+state 168
+	listaParam : parametroFuncion coma parametroFuncion . parentFin  (29)
+
+	')'  shift 71
+	.  error
+
+	parentFin  goto 197
+
+
+state 169
+	listaParam : parametroFuncion parametroFuncion parentFin .  (30)
+
+	.  reduce 30
+
+
+state 170
+	asignacion : tokenDefer ID ASIGN expresion . finSentencia  (41)
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+
+	error  shift 55
+	';'  shift 57
+	'+'  shift 95
+	'-'  shift 96
+	.  error
+
+	finSentencia  goto 198
+
+
+state 171
+	sentenciaControl : tokenDefer ID ':' encabControl . bloqSentEjecutables finSentencia  (99)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 199
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 172
+	sentenciaControl : tokenDefer ID encabControl bloqSentEjecutables . finSentencia  (101)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 200
+
+
+state 173
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN . bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (63)
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN . bloqSentEjecutables tokenENDIF finSentencia  (64)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 201
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 174
+	clausulaSeleccion : tokenDefer IF condicion bloqSentEjecutables . tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (65)
+	clausulaSeleccion : tokenDefer IF condicion bloqSentEjecutables . tokenENDIF finSentencia  (66)
+
+	ELSE  shift 152
+	END_IF  shift 153
+	.  error
+
+	tokenELSE  goto 202
+	tokenENDIF  goto 203
+
+
+state 175
+	mensajePorPantalla : tokenDefer OUT parentInic CADENA . parentFin finSentencia  (87)
+	mensajePorPantalla : tokenDefer OUT parentInic CADENA .  (89)
+
+	')'  shift 71
+	error  reduce 89
+	ID  reduce 89
+	IF  reduce 89
+	ELSE  reduce 89
+	END_IF  reduce 89
+	OUT  reduce 89
+	FUN  reduce 89
+	RETURN  reduce 89
+	BREAK  reduce 89
+	WHEN  reduce 89
+	FOR  reduce 89
+	UI32  reduce 89
+	F64  reduce 89
+	CONST  reduce 89
+	DEFER  reduce 89
+	';'  reduce 89
+	'}'  reduce 89
+
+	parentFin  goto 204
+
+
+state 176
+	clausulaWhen : tokenDefer tokenWHEN condicion THEN . bloqSent finSentencia  (72)
+
+	error  shift 5
+	'{'  shift 6
+	.  error
+
+	bloqSent  goto 205
+	llaveInic  goto 8
+
+
+state 177
+	sentenciaControl : tokenDefer encabControl bloqSentEjecutables finSentencia .  (98)
+
+	.  reduce 98
+
+
+state 178
+	clausulaWhen : tokenWHEN condicion THEN bloqSent . finSentencia  (71)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 206
+
+
+state 179
+	conjSentEjecutables : sentenciaEjecutable conjSentEjecutables .  (85)
+
+	.  reduce 85
+
+
+state 180
+	llaveFin : error .  (113)
+
+	.  reduce 113
+
+
+state 181
+	bloqSentEjecutables : llaveInic conjSentEjecutables llaveFin .  (83)
+
+	.  reduce 83
+
+
+state 182
+	sentenciaControl : ID ':' encabControl bloqSentEjecutables finSentencia .  (97)
+
+	.  reduce 97
+
+
+state 183
+	listaParamReales : factor ')' .  (56)
+
+	.  reduce 56
+
+
+state 184
+	listaParamReales : factor coma . factor ')'  (57)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	factor  goto 207
+	invocFuncion  goto 51
+
+
+state 185
+	listaParamReales : factor factor . ')'  (58)
+
+	')'  shift 208
+	.  error
+
+
+state 186
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+	condicion : parentInic expresion comparador expresion . parentFin  (73)
+
+	'+'  shift 95
+	'-'  shift 96
+	')'  shift 71
+	.  error
+
+	parentFin  goto 209
+
+
+state 187
+	clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables tokenELSE . bloqSentEjecutables tokenENDIF finSentencia  (59)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 210
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 188
+	clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables tokenENDIF . finSentencia  (60)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 211
+
+
+state 189
+	clausulaSeleccion : IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables . tokenENDIF finSentencia  (61)
+
+	END_IF  shift 153
+	.  error
+
+	tokenENDIF  goto 212
+
+
+state 190
+	clausulaSeleccion : IF condicion bloqSentEjecutables tokenENDIF finSentencia .  (62)
+
+	.  reduce 62
+
+
+state 191
+	mensajePorPantalla : OUT parentInic CADENA parentFin finSentencia .  (86)
+
+	.  reduce 86
+
+
+state 192
+	mensajePorPantalla : OUT parentInic '"' ID '"' . parentFin finSentencia  (90)
+
+	')'  shift 71
+	.  error
+
+	parentFin  goto 213
+
+
+state 193
+	encabControl : FOR parentInic asignacion condicionFor finSentencia . sumaResta CTE_UI32 parentFin  (102)
+	encabControl : FOR parentInic asignacion condicionFor finSentencia . CTE_UI32 parentFin  (103)
+
+	CTE_UI32  shift 214
+	'+'  shift 215
+	'-'  shift 216
+	.  error
+
+	sumaResta  goto 217
+
+
+state 194
+	condicionFor : tokenID comparador . expresion  (104)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	expresion  goto 218
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 195
+	declFunc : encabFunc listaParam ':' tipo llaveInic . cuerpoFunc llaveFin  (23)
+
+	error  shift 9
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	FUN  shift 13
+	RETURN  shift 219
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	UI32  shift 17
+	F64  shift 18
+	CONST  shift 19
+	DEFER  shift 20
+	.  error
+
+	sentencia  goto 220
+	sentenciaDeclarativa  goto 23
+	sentenciaEjecutable  goto 24
+	declFunc  goto 25
+	declDato  goto 26
+	clausulaCompilacion  goto 27
+	tipo  goto 28
+	encabFunc  goto 29
+	cuerpoFunc  goto 221
+	sentenciaRetorno  goto 222
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 196
+	declFunc : encabFunc parentFin ':' tipo llaveInic . cuerpoFunc llaveFin  (24)
+
+	error  shift 9
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	FUN  shift 13
+	RETURN  shift 219
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	UI32  shift 17
+	F64  shift 18
+	CONST  shift 19
+	DEFER  shift 20
+	.  error
+
+	sentencia  goto 220
+	sentenciaDeclarativa  goto 23
+	sentenciaEjecutable  goto 24
+	declFunc  goto 25
+	declDato  goto 26
+	clausulaCompilacion  goto 27
+	tipo  goto 28
+	encabFunc  goto 29
+	cuerpoFunc  goto 223
+	sentenciaRetorno  goto 222
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 197
+	listaParam : parametroFuncion coma parametroFuncion parentFin .  (29)
+
+	.  reduce 29
+
+
+state 198
+	asignacion : tokenDefer ID ASIGN expresion finSentencia .  (41)
+
+	.  reduce 41
+
+
+state 199
+	sentenciaControl : tokenDefer ID ':' encabControl bloqSentEjecutables . finSentencia  (99)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 224
+
+
+state 200
+	sentenciaControl : tokenDefer ID encabControl bloqSentEjecutables finSentencia .  (101)
+
+	.  reduce 101
+
+
+state 201
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN bloqSentEjecutables . tokenELSE bloqSentEjecutables tokenENDIF finSentencia  (63)
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN bloqSentEjecutables . tokenENDIF finSentencia  (64)
+
+	ELSE  shift 152
+	END_IF  shift 153
+	.  error
+
+	tokenELSE  goto 225
+	tokenENDIF  goto 226
+
+
+state 202
+	clausulaSeleccion : tokenDefer IF condicion bloqSentEjecutables tokenELSE . bloqSentEjecutables tokenENDIF finSentencia  (65)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 227
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 203
+	clausulaSeleccion : tokenDefer IF condicion bloqSentEjecutables tokenENDIF . finSentencia  (66)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 228
+
+
+state 204
+	mensajePorPantalla : tokenDefer OUT parentInic CADENA parentFin . finSentencia  (87)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 229
+
+
+state 205
+	clausulaWhen : tokenDefer tokenWHEN condicion THEN bloqSent . finSentencia  (72)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 230
+
+
+state 206
+	clausulaWhen : tokenWHEN condicion THEN bloqSent finSentencia .  (71)
+
+	.  reduce 71
+
+
+state 207
+	listaParamReales : factor coma factor . ')'  (57)
+
+	')'  shift 231
+	.  error
+
+
+state 208
+	listaParamReales : factor factor ')' .  (58)
+
+	.  reduce 58
+
+
+state 209
+	condicion : parentInic expresion comparador expresion parentFin .  (73)
+
+	.  reduce 73
+
+
+state 210
+	clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables . tokenENDIF finSentencia  (59)
+
+	END_IF  shift 153
+	.  error
+
+	tokenENDIF  goto 232
+
+
+state 211
+	clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables tokenENDIF finSentencia .  (60)
+
+	.  reduce 60
+
+
+state 212
+	clausulaSeleccion : IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF . finSentencia  (61)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 233
+
+
+state 213
+	mensajePorPantalla : OUT parentInic '"' ID '"' parentFin . finSentencia  (90)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 234
+
+
+state 214
+	encabControl : FOR parentInic asignacion condicionFor finSentencia CTE_UI32 . parentFin  (103)
+
+	')'  shift 71
+	.  error
+
+	parentFin  goto 235
+
+
+state 215
+	sumaResta : '+' .  (106)
+
+	.  reduce 106
+
+
+state 216
+	sumaResta : '-' .  (107)
+
+	.  reduce 107
+
+
+state 217
+	encabControl : FOR parentInic asignacion condicionFor finSentencia sumaResta . CTE_UI32 parentFin  (102)
+
+	CTE_UI32  shift 236
+	.  error
+
+
+state 218
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+	condicionFor : tokenID comparador expresion .  (104)
+
+	'+'  shift 95
+	'-'  shift 96
+	error  reduce 104
+	';'  reduce 104
+
+
+state 219
+	sentenciaRetorno : RETURN . parentInic expresion parentFin finSentencia  (32)
+	sentenciaRetorno : RETURN . expresion finSentencia  (33)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	'('  shift 46
+	.  error
+
+	parentInic  goto 237
+	expresion  goto 238
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 220
+	cuerpoFunc : sentencia . cuerpoFunc  (26)
+
+	error  shift 9
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	FUN  shift 13
+	RETURN  shift 219
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	UI32  shift 17
+	F64  shift 18
+	CONST  shift 19
+	DEFER  shift 20
+	.  error
+
+	sentencia  goto 220
+	sentenciaDeclarativa  goto 23
+	sentenciaEjecutable  goto 24
+	declFunc  goto 25
+	declDato  goto 26
+	clausulaCompilacion  goto 27
+	tipo  goto 28
+	encabFunc  goto 29
+	cuerpoFunc  goto 239
+	sentenciaRetorno  goto 222
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 221
+	declFunc : encabFunc listaParam ':' tipo llaveInic cuerpoFunc . llaveFin  (23)
+
+	error  shift 180
+	'}'  shift 65
+	.  error
+
+	llaveFin  goto 240
+
+
+state 222
+	cuerpoFunc : sentenciaRetorno .  (27)
+
+	.  reduce 27
+
+
+state 223
+	declFunc : encabFunc parentFin ':' tipo llaveInic cuerpoFunc . llaveFin  (24)
+
+	error  shift 180
+	'}'  shift 65
+	.  error
+
+	llaveFin  goto 241
+
+
+state 224
+	sentenciaControl : tokenDefer ID ':' encabControl bloqSentEjecutables finSentencia .  (99)
+
+	.  reduce 99
+
+
+state 225
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN bloqSentEjecutables tokenELSE . bloqSentEjecutables tokenENDIF finSentencia  (63)
+
+	error  shift 5
+	ID  shift 10
+	IF  shift 11
+	OUT  shift 12
+	BREAK  shift 14
+	WHEN  shift 15
+	FOR  shift 16
+	DEFER  shift 20
+	'{'  shift 6
+	.  error
+
+	llaveInic  goto 82
+	sentenciaEjecutable  goto 83
+	asignacion  goto 30
+	mensajePorPantalla  goto 31
+	clausulaSeleccion  goto 32
+	clausulaWhen  goto 33
+	sentenciaControl  goto 34
+	sentenciaBreak  goto 35
+	tokenDefer  goto 36
+	bloqSentEjecutables  goto 242
+	tokenWHEN  goto 37
+	encabControl  goto 38
+
+
+state 226
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN bloqSentEjecutables tokenENDIF . finSentencia  (64)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 243
+
+
+state 227
+	clausulaSeleccion : tokenDefer IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables . tokenENDIF finSentencia  (65)
+
+	END_IF  shift 153
+	.  error
+
+	tokenENDIF  goto 244
+
+
+state 228
+	clausulaSeleccion : tokenDefer IF condicion bloqSentEjecutables tokenENDIF finSentencia .  (66)
+
+	.  reduce 66
+
+
+state 229
+	mensajePorPantalla : tokenDefer OUT parentInic CADENA parentFin finSentencia .  (87)
+
+	.  reduce 87
+
+
+state 230
+	clausulaWhen : tokenDefer tokenWHEN condicion THEN bloqSent finSentencia .  (72)
+
+	.  reduce 72
+
+
+state 231
+	listaParamReales : factor coma factor ')' .  (57)
+
+	.  reduce 57
+
+
+state 232
+	clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF . finSentencia  (59)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 245
+
+
+state 233
+	clausulaSeleccion : IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia .  (61)
+
+	.  reduce 61
+
+
+state 234
+	mensajePorPantalla : OUT parentInic '"' ID '"' parentFin finSentencia .  (90)
+
+	.  reduce 90
+
+
+state 235
+	encabControl : FOR parentInic asignacion condicionFor finSentencia CTE_UI32 parentFin .  (103)
+
+	.  reduce 103
+
+
+state 236
+	encabControl : FOR parentInic asignacion condicionFor finSentencia sumaResta CTE_UI32 . parentFin  (102)
+
+	')'  shift 71
+	.  error
+
+	parentFin  goto 246
+
+
+state 237
+	sentenciaRetorno : RETURN parentInic . expresion parentFin finSentencia  (32)
+
+	ID  shift 42
+	CTE_UI32  shift 43
+	CTE_F64  shift 44
+	'-'  shift 45
+	.  error
+
+	expresion  goto 247
+	termino  goto 49
+	factor  goto 50
+	invocFuncion  goto 51
+
+
+state 238
+	sentenciaRetorno : RETURN expresion . finSentencia  (33)
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+
+	error  shift 55
+	';'  shift 57
+	'+'  shift 95
+	'-'  shift 96
+	.  error
+
+	finSentencia  goto 248
+
+
+state 239
+	cuerpoFunc : sentencia cuerpoFunc .  (26)
+
+	.  reduce 26
+
+
+state 240
+	declFunc : encabFunc listaParam ':' tipo llaveInic cuerpoFunc llaveFin .  (23)
+
+	.  reduce 23
+
+
+state 241
+	declFunc : encabFunc parentFin ':' tipo llaveInic cuerpoFunc llaveFin .  (24)
+
+	.  reduce 24
+
+
+state 242
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables . tokenENDIF finSentencia  (63)
+
+	END_IF  shift 153
+	.  error
+
+	tokenENDIF  goto 249
+
+
+state 243
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN bloqSentEjecutables tokenENDIF finSentencia .  (64)
+
+	.  reduce 64
+
+
+state 244
+	clausulaSeleccion : tokenDefer IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF . finSentencia  (65)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 250
+
+
+state 245
+	clausulaSeleccion : IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia .  (59)
+
+	.  reduce 59
+
+
+state 246
+	encabControl : FOR parentInic asignacion condicionFor finSentencia sumaResta CTE_UI32 parentFin .  (102)
+
+	.  reduce 102
+
+
+state 247
+	sentenciaRetorno : RETURN parentInic expresion . parentFin finSentencia  (32)
+	expresion : expresion . '+' termino  (44)
+	expresion : expresion . '-' termino  (45)
+
+	'+'  shift 95
+	'-'  shift 96
+	')'  shift 71
+	.  error
+
+	parentFin  goto 251
+
+
+state 248
+	sentenciaRetorno : RETURN expresion finSentencia .  (33)
+
+	.  reduce 33
+
+
+state 249
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF . finSentencia  (63)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 252
+
+
+state 250
+	clausulaSeleccion : tokenDefer IF condicion bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia .  (65)
+
+	.  reduce 65
+
+
+state 251
+	sentenciaRetorno : RETURN parentInic expresion parentFin . finSentencia  (32)
+
+	error  shift 55
+	';'  shift 57
+	.  error
+
+	finSentencia  goto 253
+
+
+state 252
+	clausulaSeleccion : tokenDefer IF condicion tokenTHEN bloqSentEjecutables tokenELSE bloqSentEjecutables tokenENDIF finSentencia .  (63)
+
+	.  reduce 63
+
+
+state 253
+	sentenciaRetorno : RETURN parentInic expresion parentFin finSentencia .  (32)
+
+	.  reduce 32
+
+
+39 terminals, 51 nonterminals
+117 grammar rules, 254 states

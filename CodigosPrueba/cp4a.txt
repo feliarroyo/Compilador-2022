@@ -1,0 +1,13 @@
+<<Declaracion de constantes + clausula When>>
+cp4a
+{
+    const x =: 2;
+    
+    when (x > 1) then {
+        out('deberia verse en la polaca');
+    };
+
+    when (x < 1) then {
+        out('no deberia verse en la polaca');
+    };
+}

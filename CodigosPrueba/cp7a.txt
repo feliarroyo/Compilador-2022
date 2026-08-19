@@ -1,0 +1,22 @@
+<<Overflow de dobles>>
+
+cp7a 
+{
+    f64 max;
+    max =: 0.15D+308;
+    f64 mas;
+    mas =: 1.78D+308;
+    f64 resultado, resta;
+    resta =: mas - max;
+    
+    if (resta = 1.63D+308) then {
+        out('hizo la resta');
+    }
+    end_if;
+    resultado =: max + mas;
+
+    if (resta = 1.63D+308) then {
+        out('no deberia entrar aca');
+    }
+    end_if;
+}

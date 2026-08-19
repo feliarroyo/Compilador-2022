@@ -1,0 +1,15 @@
+<<Clausula For, anidado alternativo>>
+
+cp5e
+{
+    ui32 i, j, k;
+    for (i=:0;i<3;+1){
+        for (j=:3;j>1;-1){
+            out('for J');
+        };
+        for (k=:0;k<3;1){
+            out('for K');
+        };
+        out('for I');
+    };
+}

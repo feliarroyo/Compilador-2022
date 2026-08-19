@@ -1,0 +1,7 @@
+<<Diferimiento sobre mensaje por pantalla>>
+
+cp6b
+{
+    defer out('diferimiento');
+    out('primer mensaje');
+}

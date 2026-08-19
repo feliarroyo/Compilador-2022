@@ -1,0 +1,14 @@
+<<Diferimiento sobre sentencia IF>>
+
+cp6d
+{
+    ui32 i;
+    i =: 150;
+    defer if (i=300) then 
+        out('esta en diferimiento');
+    else
+        out('no esta en diferimiento');
+    end_if;
+    i =: 300;
+    out('primer mensaje');
+}

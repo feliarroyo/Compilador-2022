@@ -1,0 +1,15 @@
+<<Intento de acceder a variable fuera de ambito>>
+
+cp10a
+{
+    fun f1() : ui32
+    {
+        ui32 x;
+        x =: 0;
+        f64 variable;
+        out('entra en f1');
+        return (x);
+    }
+
+    variable =: f1();
+}

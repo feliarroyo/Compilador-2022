@@ -1,0 +1,23 @@
+<<Etiquetas repetidas>>
+cp18a
+{
+	ui32 i;
+    etiqueta: for (i=:1;i<8;1){
+        if (i < 3) then{
+            out('en el for con etiqueta');
+        }
+        else
+            break :etiqueta;
+        end_if;
+     };
+
+	ui32 j;
+	etiqueta: for(j=:1;j<5;+1){
+		if(j < 2) then{
+			out('en el for2 con etiqueta');
+		}
+		else
+			break :etiqueta;
+		end_if;
+	};
+}

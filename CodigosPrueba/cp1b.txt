@@ -1,0 +1,8 @@
+<<Redeclaracion de variables>>
+cp1b
+{
+    ui32 p;
+    f64 q;
+    f64 p;
+    ui32 q;
+}

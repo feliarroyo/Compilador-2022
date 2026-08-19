@@ -1,0 +1,16 @@
+<<Clausula if>>
+cp3a
+{
+    ui32 b, identificador_largo;
+	f64 c, y, z;
+    ui32 i;
+    if (3 =! 3) then
+    {
+        out('entra en if mal');
+        i=:i+1;
+    }
+    end_if;
+    if (1 =! 2) then
+        out('entra en if');
+    end_if;
+}

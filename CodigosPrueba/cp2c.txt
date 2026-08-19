@@ -1,0 +1,10 @@
+<<Funciones no declaradas>>
+cp2c
+{
+    ui32 a;
+    ui32 b;
+    ui32 x;
+    x =: f1();
+    x =: f2(a);
+    x =: f3(a,b);
+}

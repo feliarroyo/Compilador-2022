@@ -1,0 +1,14 @@
+<<Break con etiquetado en for>>
+
+cp5d
+{
+    ui32 i, j;
+    out('ejecuta');
+    etiqueta: for (i=:1;i<10;1){
+        for (j=:1;j<10;1){
+            out('for J');
+            break :etiqueta;
+        };
+        out('for I, no deberia entrar aca');
+     };
+}

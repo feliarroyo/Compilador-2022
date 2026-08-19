@@ -1,0 +1,55 @@
+<<Declaracion e invocacion de funciones>>
+cp2a
+{
+    fun f1() : ui32
+    {
+        ui32 x;
+        x =: 0;
+        out('entra en f1');
+        return (x);
+    }
+
+    fun f2(ui32 aux) : ui32
+    {
+        ui32 b;
+        b =: aux + 5;
+        out('entra en f2');
+        return (b);
+    }
+
+    fun f3(f64 y, f64 z) : f64
+    {
+        ui32 x;
+        x =: 1;
+        out('entra en f3');
+        return (x + y + z);
+    }
+
+    ui32 a;
+    a =: f1();
+
+    ui32 b;
+    b =: f2(a);
+
+    f64 c;
+    f64 d;
+    d =: 3.5;
+    c =: f3(d,4.5);
+
+    if (a = 0) then
+        out('f1 retorna correctamente');
+    end_if;
+
+    if (b < 5) then
+        out('f2 retorna menor a 5');
+    end_if;
+    if (b = 0) then
+        out('f2 retorna 0');
+    end_if;
+    if (b = 5) then
+        out('f2 retorna correctamente');
+    end_if;
+    if (c = 9.0) then
+        out('f3 retorna correctamente');
+    end_if;
+}

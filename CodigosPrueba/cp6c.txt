@@ -1,0 +1,13 @@
+<<Diferimiento sobre asignacion>>
+
+cp6c
+{
+    ui32 i;
+    i =: 5;
+    defer i =: 300;
+    if (i = 300) then
+        out('no hizo defer');
+    else
+        out('hizo defer');
+    end_if;
+}

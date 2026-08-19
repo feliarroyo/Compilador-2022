@@ -1,0 +1,26 @@
+<<Operaciones de enteros sin signo>>
+
+cp11a
+{
+    ui32 a;
+    a =: 36;
+    ui32 b;
+    b =: 18;
+    ui32 suma,resta,mult,div;
+    suma =: a + b;
+    resta =: a - b;
+    mult =: a * b;
+    div =: a / b;
+    if (suma = 54) then
+        out('la suma funciona');
+    end_if;
+    if (resta = 18) then
+        out('la resta funciona');
+    end_if;
+    if (mult = 648) then
+        out('la multiplicacion funciona');
+    end_if;
+    if (div = 2) then
+        out('la division funciona');
+    end_if;
+}

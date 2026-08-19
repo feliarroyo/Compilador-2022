@@ -1,0 +1,19 @@
+<<Redeclaracion de funciones>>
+cp2b
+{
+    fun f1(ui32 x) : ui32
+    {
+        ui32 b;
+        b =: x + 1;
+        out('se hace x+1');
+        return (b);
+    }
+
+    fun f1(ui32 y) : ui32
+    {
+        ui32 c;
+        c =: y*2;
+        out('se hace y*2');
+        return (c);
+    }
+}

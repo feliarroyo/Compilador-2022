@@ -1,0 +1,8 @@
+<<Variables no declaradas>>
+cp1c
+{
+    q =: 1;
+    if (q = 1) then
+        out('q vale 1');
+    end_if;
+}

@@ -1,0 +1,12 @@
+<<Clausula for interrumpida por break>>
+
+cp5c
+{
+    ui32 i;
+    for (i=:1;i<5;+1){
+        out('deberia mostrarse 3 veces');
+        if (i = 3) then
+            break;
+        end_if;
+    };
+}

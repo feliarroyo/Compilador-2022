@@ -1,0 +1,18 @@
+<<Ejemplo de conversion implicita>>
+
+cp9a
+{
+    ui32 a;
+    f64 b,c;
+    a =: 4;
+    b =: 6.5;
+    c =: a + b;
+    if (c = 6.5) then
+        out('no esta sumando bien');
+    end_if;
+    if (c = 10.5) then
+        out('conversion exitosa');
+    else
+        out('conversion fallida');
+    end_if;
+}

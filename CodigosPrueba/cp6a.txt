@@ -1,0 +1,23 @@
+<<Diferimiento sobre clausula For>>
+
+cp6a 
+{
+    ui32 i;
+    i =: 5;
+    defer for (i=:1;i=!3;+1){
+        if(i=1) then {
+            out(' i vale 1');
+        }
+        end_if;
+        if(i=2) then{
+            out(' i vale 2');
+        }
+        end_if;
+        if(i=3) then {
+            out(' i vale 3');
+        }
+        end_if;
+        out('esta en diferimiento');
+    };
+    out('primer mensaje');
+}

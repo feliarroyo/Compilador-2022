@@ -1,0 +1,9 @@
+<<Resultado negativo en resta de enteros sin signo>>
+
+cp8a
+{
+    ui32 a, b, resultado;
+    a =: 1;
+    b =: 2;
+    resultado =: a - b;
+}

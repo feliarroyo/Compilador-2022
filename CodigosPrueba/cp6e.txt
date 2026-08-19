@@ -1,0 +1,14 @@
+<<Diferimiento en WHEN>>
+
+cp6e
+{
+    const x =: 2;
+    
+    defer when (x > 1) then {
+        out('deberia verse en la polaca segundo');
+    };
+
+    when (x = 2) then {
+        out('deberia verse en la polaca primero');
+    };
+}

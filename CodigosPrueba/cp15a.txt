@@ -1,0 +1,7 @@
+<<Asignacion no permitida a entero>>
+
+cp15a
+{
+	ui32 a;
+	a =: 9.65;
+}

@@ -1,0 +1,15 @@
+<<Uso de identificador en sentencia When>>
+cp19a
+{
+    const x =: 2;
+    ui32 i;
+	i=: 10;
+
+    when (i > 1) then {
+        out('deberia verse en la polaca');
+    };
+
+    when (i < 1) then {
+        out('no deberia verse en la polaca');
+    };
+}

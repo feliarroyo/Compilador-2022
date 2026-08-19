@@ -1,0 +1,18 @@
+<<Clausula For>>
+
+cp5a
+{
+    ui32 i;
+    out('ejecuta');
+    etiqueta: for (i=:1;i<8;1){
+        if(i = 1) then
+            out('i vale 1');
+        end_if;
+        if (i < 3) then{
+            out('en el for con etiqueta');
+        }
+        else
+            break :etiqueta;
+        end_if;
+     };
+}

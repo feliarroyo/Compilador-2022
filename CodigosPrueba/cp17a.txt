@@ -1,0 +1,30 @@
+<<Comparador>>
+cp17a
+{
+	ui32 a, b;
+	a =: 1;
+	b =: 2;
+	if (a <= b) then
+		if (a <= a) then
+			out('menor o igual funciona');
+		end_if;
+	end_if;
+
+	if (b >= a) then
+		if (a >= a) then
+			out('mayor o igual funciona');
+		end_if;		
+	end_if;
+	if (b > a) then
+		out('mayor funciona');
+	end_if;
+	if (a < b) then
+		out('menor funciona');
+	end_if;
+	if (a = a) then
+		out('igual funciona');
+	end_if;
+	if (a =! b) then
+		out('distinto funciona');
+	end_if;
+}
